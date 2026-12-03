@@ -65,7 +65,7 @@
   .num{width:22px;font-size:13px;color:#94A3B8;font-weight:600;flex-shrink:0;margin-right:6px;text-align:center}
   .floatSong{position:fixed;left:16px;right:16px;z-index:500;background:#1E293B;border:1px solid #6EE7B7;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 12px 30px rgba(0,0,0,.6);pointer-events:none}
   .floatSong b{font-size:18px;font-weight:600}
-  .ph{height:36px;min-height:36px;border:1px dashed #6EE7B7;border-radius:8px;margin:1px 0;box-sizing:border-box;background:rgba(110,231,183,.06);transition:height 160ms ease}
+  .ph{height:36px;min-height:36px;border:1px dashed #6EE7B7;border-radius:8px;margin:1px 0;box-sizing:border-box;background:rgba(110,231,183,.06);transition:height 320ms cubic-bezier(.22,.7,.25,1)}
   .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#6EE7B7;color:#000;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:800;z-index:10001;display:none;white-space:nowrap}
   .toast.show{display:block}
   .shareOpt{width:100%;padding:15px 14px;border-radius:12px;border:1px solid #334155;background:#0F172A;color:#fff;margin-bottom:8px;font-size:16px;font-weight:700;text-align:left;cursor:pointer}
@@ -106,7 +106,7 @@
   <button class="save" id="saveBtn">Save</button><button class="cancel" id="cancelBtn">Cancel</button>
 </div></div>
 <div class="modal" id="m2"><div class="sheet"><h3>Rename Playlist</h3><label>Playlist Name</label><input id="pn"><button class="save" id="savePlaylistBtn">Save</button><button class="cancel" id="cancelPlaylistBtn">Cancel</button></div></div>
-<div class="modal" id="shareModal"><div class="sheet"><h3>Share Playlist</h3><p style="font-size:13px;color:#94A3B8;margin-bottom:12px" id="shareSub">Playlist • 0 songs</p><div class="shareLabel">TEXT</div><button class="shareOpt" id="shareTextMessenger">Messenger</button><button class="shareOpt" id="shareTextWhatsapp">WhatsApp</button><div class="shareLabel">LINK</div><button class="shareOpt" id="shareLinkMessenger">Messenger Link</button><button class="shareOpt" id="shareLinkWhatsapp">WhatsApp Link</button><button class="cancel" id="cancelShareBtn">Cancel</button></div></div>
+<div class="modal" id="shareModal"><div class="sheet"><h3>Share Playlist</h3><p style="font-size:13px;color:#94A3B8;margin-bottom:12px" id="shareSub">Playlist â€¢ 0 songs</p><div class="shareLabel">TEXT</div><button class="shareOpt" id="shareTextMessenger">Messenger</button><button class="shareOpt" id="shareTextWhatsapp">WhatsApp</button><div class="shareLabel">LINK</div><button class="shareOpt" id="shareLinkMessenger">Messenger Link</button><button class="shareOpt" id="shareLinkWhatsapp">WhatsApp Link</button><button class="cancel" id="cancelShareBtn">Cancel</button></div></div>
 <div class="toast" id="toast">Copied!</div>
 
 <script>
@@ -1155,7 +1155,7 @@ function animateRows(before){
     const old=before.get(row); if(!old) return;
     const now=row.getBoundingClientRect(); const dy=old.top-now.top;
     if(Math.abs(dy)>1){
-      row.animate([{transform:`translate3d(0,${dy}px,0)`},{transform:"translate3d(0,0,0)"}],{duration:190,easing:"cubic-bezier(.2,.8,.2,1)"});
+      row.animate([{transform:`translate3d(0,${dy}px,0)`},{transform:"translate3d(0,0,0)"}],{duration:320,easing:"cubic-bezier(.22,.7,.25,1)"});
     }
   });
 }
@@ -1190,8 +1190,8 @@ function moveDrag(e){
       animateRows(before);
     }
     const bounds=listEl.getBoundingClientRect();
-    if(drag.lastY<bounds.top+45) listEl.scrollTop-=Math.max(4,Math.min(18,(bounds.top+45-drag.lastY)*.22));
-    else if(drag.lastY>bounds.bottom-55) listEl.scrollTop+=Math.max(4,Math.min(18,(drag.lastY-(bounds.bottom-55))*.22));
+    if(drag.lastY<bounds.top+45) listEl.scrollTop-=Math.max(1,Math.min(7,(bounds.top+45-drag.lastY)*.09));
+    else if(drag.lastY>bounds.bottom-55) listEl.scrollTop+=Math.max(1,Math.min(7,(drag.lastY-(bounds.bottom-55))*.09));
   });
 }
 function endDrag(e){
@@ -1210,7 +1210,7 @@ listEl.addEventListener("pointerdown",e=>{
   drag.holding=true; drag.startY=e.clientY; drag.pointerId=e.pointerId;
   try{btn.setPointerCapture(e.pointerId)}catch(err){}
   const idx=parseInt(btn.dataset.drag,10), row=btn.closest(".song");
-  drag.holdTimer=setTimeout(()=>{ if(drag.holding) startDrag(idx,{clientY:drag.startY},row); },350);
+  drag.holdTimer=setTimeout(()=>{ if(drag.holding) startDrag(idx,{clientY:drag.startY},row); },600);
 });
 listEl.addEventListener("pointermove",moveDrag,{passive:false});
 window.addEventListener("pointermove",moveDrag,{passive:false});
@@ -1233,7 +1233,7 @@ $("renamePlaylistBtn").onclick=()=>{ $("topMenu").classList.remove("open"); $("p
 $("cancelPlaylistBtn").onclick=()=>$("m2").classList.remove("open");
 $("savePlaylistBtn").onclick=()=>{ const v=$("pn").value.trim(); if(!v) return; playlistName=titleCase(v); saveAll(); $("m2").classList.remove("open"); render(); showToast("Renamed!"); };
 $("removePlaylistBtn").onclick=()=>{ $("topMenu").classList.remove("open"); setlist=[]; saveAll(); render(); showToast("Playlist cleared"); };
-$("shareBtn").onclick=()=>{ $("shareSub").textContent=playlistName+" • "+setlist.length+" songs"; $("shareModal").classList.add("open"); };
+$("shareBtn").onclick=()=>{ $("shareSub").textContent=playlistName+" â€¢ "+setlist.length+" songs"; $("shareModal").classList.add("open"); };
 $("cancelShareBtn").onclick=()=>$("shareModal").classList.remove("open");
 $("shareTextWhatsapp").onclick=()=>{ $("shareModal").classList.remove("open"); window.open("https://wa.me/?text="+encodeURIComponent(playlistText()),"_blank"); };
 $("shareTextMessenger").onclick=()=>{ $("shareModal").classList.remove("open"); copyText(playlistText(),"Copied! Paste in Messenger"); setTimeout(()=>window.open("https://www.messenger.com/","_blank"),300); };
