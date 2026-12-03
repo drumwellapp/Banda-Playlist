@@ -108,7 +108,7 @@
 </div></div>
 <div class="modal" id="m2"><div class="sheet"><h3>Rename Playlist</h3><label>Playlist Name</label><input id="pn"><button class="save" id="savePlaylistBtn">Save</button><button class="cancel" id="cancelPlaylistBtn">Cancel</button></div></div>
 <div class="modal" id="loginModal"><div class="sheet"><h3>Sign In as Author</h3><p style="font-size:13px;color:#94A3B8;margin-bottom:12px">Author only can add permanent songs.</p><label>Username</label><input id="loginUser" placeholder="Username"><label>Password</label><input id="loginPass" type="password" placeholder="Password"><button class="save" id="loginBtn">Sign In</button><button class="cancel" id="cancelLoginBtn">Cancel</button></div></div>
-<div class="modal" id="shareModal"><div class="sheet"><h3>Share Playlist</h3><p style="font-size:13px;color:#94A3B8;margin-bottom:12px" id="shareSub">Playlist • 0 songs</p><div class="shareLabel">TEXT</div><button class="shareOpt" id="shareTextMessenger">Messenger</button><button class="shareOpt" id="shareTextWhatsapp">WhatsApp</button><div class="shareLabel">LINK</div><button class="shareOpt" id="shareLinkMessenger">Messenger Link</button><button class="shareOpt" id="shareLinkWhatsapp">WhatsApp Link</button><button class="cancel" id="cancelShareBtn">Cancel</button></div></div>
+<div class="modal" id="shareModal"><div class="sheet"><h3>Share Playlist</h3><p style="font-size:13px;color:#94A3B8;margin-bottom:12px" id="shareSub">Playlist Â• 0 songs</p><div class="shareLabel">TEXT</div><button class="shareOpt" id="shareTextMessenger">Messenger</button><button class="shareOpt" id="shareTextWhatsapp">WhatsApp</button><div class="shareLabel">LINK</div><button class="shareOpt" id="shareLinkMessenger">Messenger Link</button><button class="shareOpt" id="shareLinkWhatsapp">WhatsApp Link</button><button class="cancel" id="cancelShareBtn">Cancel</button></div></div>
 <div class="toast" id="toast">Copied!</div>
 
 <script>
@@ -1180,7 +1180,7 @@ function render(){
   $("headTitle").textContent="Banda Playlist"; $("backBtn").style.display="none"; $("topActions").classList.remove("show");
   $("mainMenuWrap").style.display="block"; $("tabs").style.display="flex"; $("searchWrap").style.display="block"; $("addBtn").style.display="block";
   if(mode==="main"){
-    $("count").textContent="Main Page - "+allSongs().length+" songs - Setlist: "+setlist.length+(isAuthor?" • Author":"");
+    $("count").textContent="Main Page - "+allSongs().length+" songs - Setlist: "+setlist.length+(isAuthor?" Â• Author":"");
     $("tabPlaylist").textContent="Playlist"; $("tabPlaylist").classList.add("active");
     $("tabSetlist").textContent="+ Create Setlist"; $("tabSetlist").classList.remove("active","save");
     $("addBtn").textContent=isAuthor?"+ Add Song (Author)":"+ Add Song"; $("addBtn").classList.remove("save");
@@ -1232,7 +1232,7 @@ $("renamePlaylistBtn").onclick=()=>{ $("topMenu").classList.remove("open"); $("p
 $("cancelPlaylistBtn").onclick=()=>$("m2").classList.remove("open");
 $("savePlaylistBtn").onclick=()=>{ const v=$("pn").value.trim(); if(!v) return; playlistName=titleCase(v); saveAll(); $("m2").classList.remove("open"); render(); showToast("Renamed!"); };
 $("removePlaylistBtn").onclick=()=>{ $("topMenu").classList.remove("open"); setlist=[]; saveAll(); render(); showToast("Playlist cleared"); };
-$("shareBtn").onclick=()=>{ $("shareSub").textContent=playlistName+" • "+setlist.length+" songs"; $("shareModal").classList.add("open"); };
+$("shareBtn").onclick=()=>{ $("shareSub").textContent=playlistName+" Â• "+setlist.length+" songs"; $("shareModal").classList.add("open"); };
 $("cancelShareBtn").onclick=()=>$("shareModal").classList.remove("open");
 $("shareTextWhatsapp").onclick=()=>{ $("shareModal").classList.remove("open"); window.open("https://wa.me/?text="+encodeURIComponent(playlistText()),"_blank"); };
 $("shareTextMessenger").onclick=()=>{ $("shareModal").classList.remove("open"); copyText(playlistText(),"Copied! Paste in Messenger"); setTimeout(()=>window.open("https://www.messenger.com/","_blank"),300); };
