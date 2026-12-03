@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Banda Playlist</title>
+<style>
+  html{background:#0F172A}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  body{background:#0F172A;color:#fff;max-width:520px;margin:auto;height:100dvh;height:100svh;display:flex;flex-direction:column;overflow:hidden;padding-top:calc(24px + env(safe-area-inset-top))}
+  header{padding:8px 16px 0;flex-shrink:0;display:flex;align-items:center;gap:10px}
+  h1{font-size:25px;flex:1;line-height:1.1;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  p{font-size:11px;color:#94A3B8}
+  .musicIcon{width:46px;height:46px;min-width:46px;border-radius:14px;background:#6EE7B7;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(110,231,183,.35);padding:7px}
+  .musicIcon svg{width:100%;height:100%;display:block}
+  body.playlist-mode .musicIcon{display:none!important}
+  .back{width:34px;height:34px;min-width:34px;border-radius:50%;background:#1E293B;border:1px solid #334155;color:#fff;cursor:pointer;flex-shrink:0;display:none;align-items:center;justify-content:center}
+  .back svg{width:16px;height:16px}
+  .topActions{display:none;align-items:center;gap:6px;flex-shrink:0}
+  .topActions.show{display:flex}
+  .iconBtn{width:34px;height:34px;border-radius:50%;background:#1E293B;border:1px solid #334155;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .iconBtn:active{background:#6EE7B7;color:#000}
+  .iconBtn svg{width:17px;height:17px}
+  .topMenu{position:absolute;right:0;top:42px;background:#1E293B;border:1px solid #334155;border-radius:12px;display:none;z-index:999;min-width:180px;box-shadow:0 10px 25px rgba(0,0,0,.5)}
+  .topMenu.open{display:block}
+  .topMenu button{display:block;width:100%;text-align:left;padding:13px 14px;background:none;border:0;color:#fff;font-size:14px;font-weight:600}
+  .topMenu button.danger{color:#F87171}
+  .tabs{display:flex;gap:8px;padding:6px 16px;flex-shrink:0}
+  .tab{flex:1;height:36px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid #334155;background:#1E293B;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+  .tab.active{background:#6EE7B7;color:#000;border-color:#6EE7B7}
+  .tab.save{background:#6EE7B7;color:#000;border-color:#6EE7B7}
+  .search-wrap{position:relative;margin:0 16px 6px;flex-shrink:0;height:36px}
+  .search{width:100%;height:36px;padding:0 38px 0 12px;border-radius:999px;border:1px solid #334155;background:#1E293B;color:#fff;outline:none;font-size:13px}
+  .search::placeholder{color:#64748B}
+  .clearBtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:0;background:#334155;color:#fff;font-size:13px;font-weight:800;cursor:pointer;display:none;align-items:center;justify-content:center}
+  .clearBtn.show{display:flex}
+  .bulkBar{display:none;gap:8px;padding:0 16px 6px;flex-shrink:0}
+  .bulkBar.show{display:flex}
+  .bulkBtn{flex:1;height:36px;border-radius:999px;border:0;background:#6EE7B7;color:#000;font-weight:800;font-size:13px;cursor:pointer}
+  .bulkBtn.outline{background:#1E293B;color:#fff;border:1px solid #334155}
+  .list{flex:1;overflow-y:auto;padding:0 16px 4px;-webkit-overflow-scrolling:touch}
+  .song{display:flex;justify-content:space-between;align-items:center;padding:7px 4px;border-bottom:1px solid #1E293B;min-height:36px}
+  .song b{font-size:18px;font-weight:600;line-height:1.2}
+  .song span{font-size:11px;color:#94A3B8;display:block}
+  .r{position:relative;width:30px;text-align:center;flex-shrink:0}
+  .dot{background:none;border:0;cursor:grab;padding:8px 10px;display:flex;flex-direction:column;gap:2px;align-items:center}
+  .dot[data-drag]{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+  .dot i{display:block;width:3px;height:3px;background:#fff;border-radius:50%}
+  .chk{width:20px;height:20px;accent-color:#6EE7B7;cursor:pointer}
+  .menu{position:absolute;right:0;top:32px;background:#1E293B;border:1px solid #334155;border-radius:12px;display:none;z-index:99;min-width:140px;box-shadow:0 10px 25px rgba(0,0,0,.5)}
+  .menu.open{display:block}
+  .menu button{display:block;width:100%;text-align:left;padding:13px 14px;background:none;border:0;color:#fff;font-size:14px;font-weight:600}
+  .add{width:calc(100% - 32px);margin:4px 16px calc(8px + env(safe-area-inset-bottom));padding:8px;border-radius:12px;border:1px dashed #334155;background:#0F172A;color:#fff;flex-shrink:0;font-size:13px}
+  .add.save{background:#6EE7B7;color:#000;border-style:solid;font-weight:800}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:flex-start;justify-content:center;z-index:9999;overflow-y:auto;padding-top:calc(12px + env(safe-area-inset-top))}
+  .modal.open{display:flex}
+  .sheet{background:#1E293B;width:100%;max-width:520px;padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom));border-radius:0 0 20px 20px}
+  .sheet input,.sheet textarea{width:100%;padding:14px;border-radius:12px;border:1px solid #334155;background:#0F172A;color:#fff;margin-bottom:8px;font-size:16px}
+  .sheet textarea{min-height:140px;resize:vertical}
+  .sheet label{font-size:14px;color:#E2E8F0;display:block;margin:4px 0 6px}
+  .sheet h3{font-size:20px;margin-bottom:8px}
+  .save{width:100%;padding:14px;border-radius:12px;border:0;background:#6EE7B7;font-weight:800;font-size:16px}
+  .cancel{width:100%;padding:12px;border-radius:12px;border:0;background:#334155;color:#fff;margin-top:8px}
+  .empty{padding:30px 10px;text-align:center;color:#94A3B8;font-size:14px;line-height:1.6}
+  .num{width:22px;font-size:13px;color:#94A3B8;font-weight:600;flex-shrink:0;margin-right:6px;text-align:center}
+  .floatSong{position:fixed;left:16px;right:16px;z-index:500;background:#1E293B;border:1px solid #6EE7B7;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 12px 30px rgba(0,0,0,.6);pointer-events:none}
+  .floatSong b{font-size:18px;font-weight:600}
+  .ph{height:36px;border:1px dashed #6EE7B7;border-radius:8px;margin:1px 0}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#6EE7B7;color:#000;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:800;z-index:10001;display:none;white-space:nowrap}
+  .toast.show{display:block}
+  .shareOpt{width:100%;padding:15px 14px;border-radius:12px;border:1px solid #334155;background:#0F172A;color:#fff;margin-bottom:8px;font-size:16px;font-weight:700;text-align:left;cursor:pointer}
+  .shareOpt:active{background:#6EE7B7;color:#000}
+  .shareLabel{font-size:11px;color:#94A3B8;letter-spacing:1px;margin:12px 0 6px;font-weight:800}
+  .tempBadge{font-size:9px;background:#F59E0B;color:#000;padding:2px 6px;border-radius:999px;font-weight:800;margin-left:6px;vertical-align:middle}
+  .authorBox{border:1px dashed #334155;border-radius:12px;padding:10px;margin-top:4px;margin-bottom:10px}
+  .lockIcon{font-size:13px;color:#475569}
+  .seg{display:flex;gap:8px;margin-bottom:10px}
+  .seg button{flex:1;height:38px;border-radius:999px;border:1px solid #334155;background:#0F172A;color:#fff;font-weight:700;font-size:13px}
+  .seg button.active{background:#6EE7B7;color:#000;border-color:#6EE7B7}
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>
+  <div class="musicIcon" id="musicIcon"><svg viewBox="0 0 100 100" fill="#0F172A"><ellipse cx="22" cy="78" rx="14" ry="10" transform="rotate(-20 22 78)"/><rect x="30" y="10" width="6" height="68" rx="3"/><path d="M30 10 C48 10 58 22 56 40 C55 52 48 60 40 62 C48 50 48 32 40 20 C37 16 33 12 30 10 Z"/><rect x="56" y="12" width="36" height="9" rx="4.5"/><rect x="56" y="34" width="36" height="9" rx="4.5"/><rect x="56" y="56" width="36" height="9" rx="4.5"/><rect x="56" y="78" width="36" height="9" rx="4.5"/></svg></div>
+  <div style="flex:1;min-width:0"><h1 id="headTitle">Banda Playlist</h1><p id="count">Loading...</p></div>
+  <div class="topActions" id="topActions">
+    <button class="iconBtn" id="shareBtn" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg></button>
+    <div style="position:relative"><button class="iconBtn" id="playlistMenuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+    <div class="topMenu" id="topMenu"><button id="renamePlaylistBtn">Rename Playlist</button><button id="removePlaylistBtn" class="danger">Remove Playlist</button></div></div>
+  </div>
+</header>
+
+<div class="tabs" id="tabs"><button class="tab active" id="tabPlaylist">Playlist</button><button class="tab" id="tabSetlist">+ Create Setlist</button></div>
+<div class="search-wrap" id="searchWrap"><input id="search" class="search" placeholder="Search song or artist..."><button class="clearBtn" id="clearBtn">X</button></div>
+<div class="bulkBar" id="bulkBar"><button class="bulkBtn" id="addAllBtn">+ Add All Shown</button><button class="bulkBtn outline" id="clearAllBtn">Clear All</button></div>
+<div id="list" class="list">Loading...</div>
+<button class="add" id="addBtn">+ Add Song</button>
+
+<div class="modal" id="m"><div class="sheet">
+  <h3 id="mt">Add Song</h3>
+  <div class="seg"><button id="segSingle" class="active">Single</button><button id="segBulk">Bulk - Paste List</button></div>
+  <div id="singleBox"><label>Song Title</label><input id="t"><label>Artist</label><input id="a"></div>
+  <div id="bulkBox" style="display:none"><label>Paste list - one per line</label><textarea id="bulkText" placeholder="Multo - Cup Of Joe&#10;Ere - Juan Karlos&#10;Angels - Robbie Williams&#10;Amazed - Lonestar"></textarea><div style="font-size:11px;color:#94A3B8;line-height:1.4;margin-bottom:8px">Format: Title - Artist<br>Artist pwede blank. Hal: Multo</div></div>
+  <div class="authorBox" id="authorBox" style="display:none"><label>Owner PIN - for permanent save only</label><input id="pin" inputmode="numeric" placeholder="Leave empty for Temporary"><div style="font-size:11px;color:#94A3B8;line-height:1.4">No PIN = Temporary, clears when the session ends.<br>Owner PIN = Permanent, stays in Library.</div></div>
+  <button class="save" id="saveBtn">Save</button><button class="cancel" id="cancelBtn">Cancel</button>
+</div></div>
+<div class="modal" id="m2"><div class="sheet"><h3>Rename Playlist</h3><label>Playlist Name</label><input id="pn"><button class="save" id="savePlaylistBtn">Save</button><button class="cancel" id="cancelPlaylistBtn">Cancel</button></div></div>
+<div class="modal" id="shareModal"><div class="sheet"><h3>Share Playlist</h3><p style="font-size:13px;color:#94A3B8;margin-bottom:12px" id="shareSub">Playlist • 0 songs</p><div class="shareLabel">TEXT</div><button class="shareOpt" id="shareTextMessenger">Messenger</button><button class="shareOpt" id="shareTextWhatsapp">WhatsApp</button><div class="shareLabel">LINK</div><button class="shareOpt" id="shareLinkMessenger">Messenger Link</button><button class="shareOpt" id="shareLinkWhatsapp">WhatsApp Link</button><button class="cancel" id="cancelShareBtn">Cancel</button></div></div>
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+const AUTHOR_PIN="1942";
+const titleCase = s => s.toLowerCase().replace(/(^|\s|-|\(|\/)([a-z])/g,(m,p1,p2)=>p1+p2.toUpperCase());
+const keyOf = s => (s.title+"||"+s.artist).toUpperCase();
+const RAW = `OUT OF REACH|Gabrielle
+SWAY|Bic Runga
+TORN|Natalie Imbruglia
+DREAMS|Fleetwood Mac
+THANK YOU|Dido
+KISS ME|Sixpence None The Richer
+HEY|Unknown
+I LOVE YOU ALWAYS FOREVER|Donna Lewis
+SET FIRE|Adele
+UNSTOPABLE|Sia
+JUST LIKE A PILL|Pink
+BITCH|Meredith Brooks
+YOU OUGHTA KNOW|Alanis Morissette
+HAND IN MY POCKET|Alanis Morissette
+FLOWERS|Miley Cyrus
+DANCE MONKEY|Tones And I
+CHEAP THRILLS|Sia
+ROLLING IN THE DEEP|Adele
+ROAR|Katy Perry
+LOVE YOU LIKE A LOVE SONG|Selena Gomez
+CUPID|Fifty Fifty
+LOVE STORY|Taylor Swift
+SHAKE IT OFF|Taylor Swift
+MASTERPIECE|Jessie J
+COLD HEART|Elton John & Dua Lipa
+LIKE A VIRGIN|Madonna
+MATERIAL GIRL|Madonna
+GIRL JUST WANNA HAVE FUN|Cyndi Lauper
+SELF CONTROL|Laura Branigan
+NOTHINGS GONNA STOP|Starship
+ALL I WANNA DO|Sheryl Crow
+HEAVEN IS A PLACE ON EARTH|Belinda Carlisle
+CRUISIN|Smokey Robinson
+ISLAND IN THE STREAM|Kenny Rogers & Dolly Parton
+ITS A HEARTACHE|Bonnie Tyler
+HAVE YOU EVER SEEN THE RAIN|Creedence Clearwater Revival
+PROUD MARY|Creedence Clearwater Revival
+LEVITATING|Dua Lipa
+BREATHLESS|The Corrs
+ROYALS|Lorde
+IDGAF|Dua Lipa
+KARMA|Taylor Swift
+2002|Anne-Marie
+CLOSER|The Chainsmokers
+DONT LET ME DOWN|The Chainsmokers
+THE ONE THAT GOT AWAY|Katy Perry
+LAST FRIDAY NIGHT|Katy Perry
+RIVER|Miley Cyrus
+IF WE EVER BROKE UP|Mae Stephens
+APT|Rose & Bruno Mars
+PARTY IN THE USA|Miley Cyrus
+CALIFORNIA GURLS|Katy Perry
+ABOUT DAMN TIME|Lizzo
+KISS IT BETTER|Rihanna
+TRAINING SEASONS|Dua Lipa
+BLACK MAGIC|Little Mix
+KINGS AND QUEENS|Ava Max
+BETTE DAVIS EYES|Kim Carnes
+FRIENDS|Justin Bieber
+RATHER BE|Clean Bandit
+HEY MAMA|David Guetta
+WHERE HAVE YOU BEEN|Rihanna
+WE FOUND LOVE|Rihanna
+I LOVE THE NIGHTLIFE|Alicia Bridges
+I WANNA DANCE WITH SOMEBODY|Whitney Houston
+SNM|Rihanna
+PLS DONT STOP THE MUSIC|Rihanna
+PAPI|Jennifer Lopez
+ON THE FLOOR|Jennifer Lopez
+DANCE AGAIN|Jennifer Lopez
+HOTSTUFF|Donna Summer
+TITANIUM|David Guetta & Sia
+SAXOBEAT|Alexandra Stan
+EMERGENCY|Icona Pop
+CLAP SNAP|Icona Pop
+HOT AND COLD|Katy Perry
+BREAKFREE|Ariana Grande
+WHENEVER WHEREVER|Shakira
+WAKA WAKA|Shakira
+ME TOO|Meghan Trainor
+DANCING QUEEN|ABBA
+BUTTERCUP|Jack Stauber
+DONT START NOW|Dua Lipa
+PHYSICAL|Dua Lipa
+TELEPHONE LONG DISTANCE LOVE AFFAIR|Sheena Easton
+BAD ROMANCE|Lady Gaga
+CANT GET YOU OUT OF MY HEAD|Kylie Minogue
+WHY|Annie Lennox
+FAME|Irene Cara
+WAITING FOR TONIGHT|Jennifer Lopez
+BELIEVE|Cher
+GET THE PARTY STARTED|Pink
+TREASURE|Bruno Mars
+STARSHIP|Nicki Minaj
+DOMINO|Jessie J
+BURNIN UP|Jonas Brothers
+ONLY GIRL|Rihanna
+WHINE UP|Kat DeLuna
+SELENA MEDLEY|Selena
+JAIHO|A.R. Rahman
+SECRET LOVE SONG|Little Mix
+ALMOST OVER YOU|Sheena Easton
+TONIGHT I GIVE IN|Angela Bofill
+PIANO IN THE DARK|Brenda Russell
+MY IMMORTAL|Evanescence
+CALIFORNIA KING BED|Rihanna
+AFTER ALL|Cher & Peter Cetera
+I SURRENDER|Celine Dion
+HOW DO I LIVE|LeAnn Rimes
+YOURE STILL THE ONE|Shania Twain
+ANGEL BABY|Troye Sivan
+SECRET|Madonna
+SEPARATE WAYS|Journey
+I REMEMBER YOU|Skid Row
+WHATS UP|4 Non Blondes
+SOMEONE LIKE YOU|Adele
+STARTING OVER AGAIN|Natalie Cole
+ALL I ASK|Adele
+HELLO|Adele
+EASY ON ME|Adele
+IM WITH YOU|Avril Lavigne
+WRECKING BALL|Miley Cyrus
+THE CLIMB|Miley Cyrus
+ONLY HOPE|Mandy Moore
+BREAKAWAY|Kelly Clarkson
+WHEN I LOOK AT YOU|Miley Cyrus
+BECAUSE OF YOU|Kelly Clarkson
+ALL THIS TIME|Tiffany
+ALONE|Heart
+WHAT ABOUT LOVE|Heart
+SPENDING MY TIME|Roxette
+THESE DREAMS|Heart
+IT MUST HAVE BEEN LOVE|Roxette
+DIDNT WE ALMOST HAVE IT ALL|Whitney Houston
+SOMETIMES LOVE JUST AINT|Patty Smyth
+I WILL ALWAYS LOVE YOU|Whitney Houston
+MISS YOU LIKE CRAZY|Natalie Cole
+THERE YOULL BE|Faith Hill
+MAYBE THIS TIME|Sarah Geronimo
+MAKE IT REAL|The Jets
+YOU GOT IT ALL|The Jets
+INSENSITIVE|Jann Arden
+CLOSE TO YOU|The Carpenters
+WONT LAST A DAY WITHOUT YOU|The Carpenters
+YESTERDAY ONCE MORE|The Carpenters
+NEED YOU NOW|Lady A
+NEVER ENOUGH|Loren Allred
+HOPELESSLY DEVOTED|Olivia Newton-John
+BURN|Usher
+GET HERE|Oleta Adams
+CRAZY FOR YOU|Madonna
+I FINALLY FOUND SOMEONE|Barbra Streisand & Bryan Adams
+ALWAYS|Bon Jovi
+IF I EVER FALL INLOVE|Shai
+TELL HIM|Barbra Streisand & Celine Dion
+TWO LESS LONELY|Air Supply
+CRAZIER|Taylor Swift
+I COULD NOT ASK FOR MORE|Edwin McCain
+SIDE TO SIDE|Ariana Grande
+UNDERNEATH IT ALL|No Doubt
+STARS ARE BLIND|Paris Hilton
+PRICE TAG|Jessie J
+SOLO|Jennie
+BRING ME TO LIFE|Evanescence
+TORNIQUET|Evanescence
+ZOMBIE|The Cranberries
+THATS WHAT YOU GET|Paramore
+BLACK CAT|Janet Jackson
+I LOVE ROCK AND ROLL|Joan Jett
+CALL ME|Blondie
+BAD NAME|Bon Jovi
+LIVIN ON A PRAYER|Bon Jovi
+ITS MY LIFE|Bon Jovi
+ANAK|Freddie Aguilar
+HULING SAYAW|Kamikazee
+DANGEROUS|Michael Jackson
+UNHOLY|Sam Smith
+SWEET CHILD OF MINE|Guns N Roses
+WE BUILT THIS CITY|Starship
+SIMPLY THE BEST|Tina Turner
+UNSTOPPABLE|Sia
+IKAW|Yeng Constantino
+PUSONG LIGAW|Jona
+BULONG|Kitchie Nadal
+HINDI NA NGA|This Band
+DI NA MULI|The Ransom
+SELOS|Shaira
+AMAKABOGERA|Maymay Entrata
+SPAGETI|Sexbomb Girls
+IKAW AT AKO|Tj Monterde & Moira
+AKAP|Sunkissed Lola
+SUNDO|Imago
+BAKIT NGA BA MAHAL KITA|Kyla
+AT ANG HIRAP|Angeline Quinto
+AKIN KA NALANG|Morissette
+AKO NALANG|Zia Quizon
+EWAN|Apo Hiking Society
+BABALIK SAYO|Moira
+KAHIT AYAW MO NA|This Band
+SPOLARIUM|Eraserheads
+HINDI TAYO PWEDE|The Juans
+MANILA GIRL|Put3ska
+PAUBAYA|Moira
+DI LANG IKAW|Juris
+BASANG BASA SA ULAN|Aegis
+SAYANG NA SAYANG|Aegis
+LUHA|Aegis
+HALIK|Aegis
+MADE IN INDIA|Alisha Chinai
+3 DAQAT|Abu
+SALMA YA SALAMA|Dalida
+ENTA EIH|Nancy Ajram
+CHASING PAVEMENTS|Adele
+SKYFALL|Adele
+RUMOUR HAS IT|Adele
+WHEN WE WERE YOUNG|Adele
+MAKE YOU FEEL MY LOVE|Adele
+HOMETOWN GLORY|Adele
+SEND MY LOVE|Adele
+WATER UNDER THE BRIDGE|Adele
+LOVE IN THE DARK|Adele
+TURNING TABLES|Adele
+I MISS YOU|Adele
+SUMMER OF 69|Bryan Adams
+EVERYTHING I DO|Bryan Adams
+HEAVEN|Bryan Adams
+RUN TO YOU|Bryan Adams
+CUTS LIKE A KNIFE|Bryan Adams
+PLEASE FORGIVE ME|Bryan Adams
+HAVE YOU EVER REALLY LOVED A WOMAN|Bryan Adams
+STRAIGHT FROM THE HEART|Bryan Adams
+ALL FOR LOVE|Bryan Adams
+CANT STOP THIS THING WE STARTED|Bryan Adams
+HEAT OF THE NIGHT|Bryan Adams
+ONE NIGHT LOVE AFFAIR|Bryan Adams
+ITS ONLY LOVE|Bryan Adams
+LETS MAKE A NIGHT TO REMEMBER|Bryan Adams
+THE ONLY THING THAT LOOKS GOOD ON ME IS YOU|Bryan Adams
+WHEN YOURE GONE|Bryan Adams
+CLOUD NUMBER NINE|Bryan Adams
+HERE I AM|Bryan Adams
+BACK TO YOU|Bryan Adams
+DO I HAVE TO SAY THE WORDS|Bryan Adams
+18 TIL I DIE|Bryan Adams
+ENTER SANDMAN|Metallica
+NOTHING ELSE MATTERS|Metallica
+MASTER OF PUPPETS|Metallica
+ONE|Metallica
+FADE TO BLACK|Metallica
+FOR WHOM THE BELL TOLLS|Metallica
+SEEK AND DESTROY|Metallica
+CREEPING DEATH|Metallica
+SAD BUT TRUE|Metallica
+THE UNFORGIVEN|Metallica
+WHEREVER I MAY ROAM|Metallica
+WHISKEY IN THE JAR|Metallica
+FUEL|Metallica
+RIDE THE LIGHTNING|Metallica
+BATTERY|Metallica
+WELCOME HOME SANITARIUM|Metallica
+UNTIL IT SLEEPS|Metallica
+THE MEMORY REMAINS|Metallica
+TURN THE PAGE|Metallica
+DREAM ON|Aerosmith
+SWEET EMOTION|Aerosmith
+WALK THIS WAY|Aerosmith
+I DONT WANT TO MISS A THING|Aerosmith
+CRAZY|Aerosmith
+CRYIN|Aerosmith
+AMAZING|Aerosmith
+LIVIN ON THE EDGE|Aerosmith
+JANIES GOT A GUN|Aerosmith
+LOVE IN AN ELEVATOR|Aerosmith
+DUDE LOOKS LIKE A LADY|Aerosmith
+ANGEL|Aerosmith
+WHAT IT TAKES|Aerosmith
+RAG DOLL|Aerosmith
+PINK|Aerosmith
+JADED|Aerosmith
+BACK IN THE SADDLE|Aerosmith
+LAST CHILD|Aerosmith
+DRAW THE LINE|Aerosmith
+MAMA KIN|Aerosmith
+YOU GIVE LOVE A BAD NAME|Bon Jovi
+WANTED DEAD OR ALIVE|Bon Jovi
+BAD MEDICINE|Bon Jovi
+ILL BE THERE FOR YOU|Bon Jovi
+BORN TO BE MY BABY|Bon Jovi
+BED OF ROSES|Bon Jovi
+IN THESE ARMS|Bon Jovi
+KEEP THE FAITH|Bon Jovi
+RUNAWAY|Bon Jovi
+BLAZE OF GLORY|Bon Jovi
+WHO SAYS YOU CANT GO HOME|Bon Jovi
+LAY YOUR HANDS ON ME|Bon Jovi
+SOMEDAY ILL BE SATURDAY NIGHT|Bon Jovi
+THESE DAYS|Bon Jovi
+THIS AINT A LOVE SONG|Bon Jovi
+HAVE A NICE DAY|Bon Jovi
+BLOOD ON BLOOD|Bon Jovi
+MAKE A MEMORY|Bon Jovi
+JUST THE WAY YOU ARE|Bruno Mars
+GRENADE|Bruno Mars
+LOCKED OUT OF HEAVEN|Bruno Mars
+WHEN I WAS YOUR MAN|Bruno Mars
+24K MAGIC|Bruno Mars
+MARRY YOU|Bruno Mars
+THE LAZY SONG|Bruno Mars
+COUNT ON ME|Bruno Mars
+TALKING TO THE MOON|Bruno Mars
+VERSACE ON THE FLOOR|Bruno Mars
+THATS WHAT I LIKE|Bruno Mars
+UPTOWN FUNK|Mark Ronson & Bruno Mars
+FINESSE|Bruno Mars
+IT WILL RAIN|Bruno Mars
+DIE WITH A SMILE|Lady Gaga & Bruno Mars
+LEAVE THE DOOR OPEN|Silk Sonic
+SMOKIN OUT THE WINDOW|Silk Sonic
+POKER FACE|Lady Gaga
+JUST DANCE|Lady Gaga
+PAPARAZZI|Lady Gaga
+ALEJANDRO|Lady Gaga
+TELEPHONE|Lady Gaga
+BORN THIS WAY|Lady Gaga
+JUDAS|Lady Gaga
+THE EDGE OF GLORY|Lady Gaga
+APPLAUSE|Lady Gaga
+SHALLOW|Lady Gaga
+ALWAYS REMEMBER US THIS WAY|Lady Gaga
+MILLION REASONS|Lady Gaga
+RAIN ON ME|Lady Gaga
+STUPID LOVE|Lady Gaga
+LOVEGAME|Lady Gaga
+BLOODY MARY|Lady Gaga
+HOLD MY HAND|Lady Gaga
+DONT STOP BELIEVIN|Journey
+FAITHFULLY|Journey
+OPEN ARMS|Journey
+ANY WAY YOU WANT IT|Journey
+WHOS CRYING NOW|Journey
+WHEEL IN THE SKY|Journey
+LIGHTS|Journey
+LOVIN TOUCHIN SQUEEZIN|Journey
+ONLY THE YOUNG|Journey
+GIRL CANT HELP IT|Journey
+SEND HER MY LOVE|Journey
+BE GOOD TO YOURSELF|Journey
+WHEN YOU LOVE A WOMAN|Journey
+ASK THE LONELY|Journey
+ILL BE ALRIGHT WITHOUT YOU|Journey
+AFRICA|Toto
+ROSANNA|Toto
+HOLD THE LINE|Toto
+ILL BE OVER YOU|Toto
+STOP LOVING YOU|Toto
+GEORGY PORGY|Toto
+PAMELA|Toto
+99|Toto
+I WONT HOLD YOU BACK|Toto
+I WILL REMEMBER|Toto
+STRANGER IN TOWN|Toto
+ILL SUPPLY THE LOVE|Toto
+WITHOUT YOUR LOVE|Toto
+BOHEMIAN RHAPSODY|Queen
+ANOTHER ONE BITES THE DUST|Queen
+KILLER QUEEN|Queen
+FAT BOTTOMED GIRLS|Queen
+BICYCLE RACE|Queen
+YOURE MY BEST FRIEND|Queen
+DONT STOP ME NOW|Queen
+SAVE ME|Queen
+CRAZY LITTLE THING CALLED LOVE|Queen
+SOMEBODY TO LOVE|Queen
+NOW IM HERE|Queen
+GOOD OLD FASHIONED LOVER BOY|Queen
+PLAY THE GAME|Queen
+FLASH|Queen
+SEVEN SEAS OF RHYE|Queen
+WE WILL ROCK YOU|Queen
+WE ARE THE CHAMPIONS|Queen
+A KIND OF MAGIC|Queen
+UNDER PRESSURE|Queen
+RADIO GA GA|Queen
+I WANT IT ALL|Queen
+I WANT TO BREAK FREE|Queen
+INNUENDO|Queen
+ITS A HARD LIFE|Queen
+BREAKTHRU|Queen
+WHO WANTS TO LIVE FOREVER|Queen
+THE SHOW MUST GO ON|Queen
+ONE VISION|Queen
+HAMMER TO FALL|Queen
+FRIENDS WILL BE FRIENDS|Queen
+LOVE OF MY LIFE|Queen
+TIE YOUR MOTHER DOWN|Queen
+SEPTEMBER|Earth Wind & Fire
+BOOGIE WONDERLAND|Earth Wind & Fire
+LETS GROOVE|Earth Wind & Fire
+SHINING STAR|Earth Wind & Fire
+REASONS|Earth Wind & Fire
+FANTASY|Earth Wind & Fire
+AFTER THE LOVE HAS GONE|Earth Wind & Fire
+GOT TO GET YOU INTO MY LIFE|Earth Wind & Fire
+SING A SONG|Earth Wind & Fire
+THATS THE WAY OF THE WORLD|Earth Wind & Fire
+SERPENTINE FIRE|Earth Wind & Fire
+CANT HIDE LOVE|Earth Wind & Fire
+GETAWAY|Earth Wind & Fire
+SATURDAY NITE|Earth Wind & Fire
+MIGHTY MIGHTY|Earth Wind & Fire
+DEVOTION|Earth Wind & Fire
+IN THE STONE|Earth Wind & Fire
+FALL IN LOVE WITH ME|Earth Wind & Fire
+NEW RULES|Dua Lipa
+BE THE ONE|Dua Lipa
+ONE KISS|Dua Lipa
+ELECTRICITY|Dua Lipa
+BREAK MY HEART|Dua Lipa
+HALLUCINATE|Dua Lipa
+WERE GOOD|Dua Lipa
+LOVE AGAIN|Dua Lipa
+DANCE THE NIGHT|Dua Lipa
+HOUDINI|Dua Lipa
+ILLUSION|Dua Lipa
+SCARED TO BE LONELY|Dua Lipa
+HOTTER THAN HELL|Dua Lipa
+BLOW YOUR MIND|Dua Lipa
+PRISONER|Dua Lipa
+PON DE REPLAY|Rihanna
+UMBRELLA|Rihanna
+RUDE BOY|Rihanna
+WHATS MY NAME|Rihanna
+LOVE THE WAY YOU LIE|Rihanna
+STAY|Rihanna
+DIAMONDS|Rihanna
+TAKE A BOW|Rihanna
+HATE THAT I LOVE YOU|Rihanna
+REHAB|Rihanna
+SHUT UP AND DRIVE|Rihanna
+NEEDED ME|Rihanna
+WORK|Rihanna
+LOVE ON THE BRAIN|Rihanna
+FOUR FIVE SECONDS|Rihanna
+THIS IS WHAT YOU CAME FOR|Rihanna
+POUR IT UP|Rihanna
+WILD THOUGHTS|DJ Khaled & Rihanna
+LIFT ME UP|Rihanna
+IF YOU HAD MY LOVE|Jennifer Lopez
+LOVE DONT COST A THING|Jennifer Lopez
+GET RIGHT|Jennifer Lopez
+JENNY FROM THE BLOCK|Jennifer Lopez
+AINT YOUR MAMA|Jennifer Lopez
+IM REAL|Jennifer Lopez
+ALL I HAVE|Jennifer Lopez
+AINT IT FUNNY|Jennifer Lopez
+PLAY|Jennifer Lopez
+DO IT WELL|Jennifer Lopez
+BOOTY|Jennifer Lopez
+DINERO|Jennifer Lopez
+IM INTO YOU|Jennifer Lopez
+LIVE IT UP|Jennifer Lopez
+GOIN IN|Jennifer Lopez
+I LUH YA PAPI|Jennifer Lopez
+EL ANILLO|Jennifer Lopez
+RUN THE SHOW|Kat DeLuna
+AM I DREAMING|Kat DeLuna
+PUSH PUSH|Kat DeLuna
+PARTY O CLOCK|Kat DeLuna
+DANCING TONIGHT|Kat DeLuna
+CALLING YOU|Kat DeLuna
+WANNA SEE U DANCE|Kat DeLuna
+NO SUCH THING|John Mayer
+YOUR BODY IS A WONDERLAND|John Mayer
+GRAVITY|John Mayer
+SLOW DANCING IN A BURNING ROOM|John Mayer
+WAITING ON THE WORLD TO CHANGE|John Mayer
+HALF OF MY HEART|John Mayer
+DAUGHTERS|John Mayer
+WHY GEORGIA|John Mayer
+CLARITY|John Mayer
+BELIEF|John Mayer
+SAY|John Mayer
+EDGE OF DESIRE|John Mayer
+HEARTBREAK WARFARE|John Mayer
+STOP THIS TRAIN|John Mayer
+NEW LIGHT|John Mayer
+NEON|John Mayer
+FREE FALLIN|John Mayer
+LOVE ON THE WEEKEND|John Mayer
+WHO YOU LOVE|John Mayer
+LAST TRAIN HOME|John Mayer
+TAINTED LOVE|Soft Cell
+DONT YOU WANT ME|The Human League
+I RAN|A Flock Of Seagulls
+TAKE ON ME|A-ha
+BLUE MONDAY|New Order
+WHIP IT|Devo
+SWEET DREAMS|Eurythmics
+EVERYBODY WANTS TO RULE THE WORLD|Tears For Fears
+DONT YOU FORGET ABOUT ME|Simple Minds
+RELAX|Frankie Goes To Hollywood
+ONE WAY OR ANOTHER|Blondie
+BURNING DOWN THE HOUSE|Talking Heads
+DOWN UNDER|Men At Work
+I MELT WITH YOU|Modern English
+SHOUT|Tears For Fears
+TRUE|Spandau Ballet
+BRASS IN POCKET|Pretenders
+HOLD ME NOW|Thompson Twins
+TURNING JAPANESE|The Vapors
+RIO|Duran Duran
+GIRLS ON FILM|Duran Duran
+SAVE A PRAYER|Duran Duran
+THE WILD BOYS|Duran Duran
+JUST CANT GET ENOUGH|Depeche Mode
+PEOPLE ARE PEOPLE|Depeche Mode
+PERSONAL JESUS|Depeche Mode
+ENJOY THE SILENCE|Depeche Mode
+WEST END GIRLS|Pet Shop Boys
+KARMA CHAMELEON|Culture Club
+COME ON EILEEN|Dexys Midnight Runners
+VIDEO KILLED THE RADIO STAR|The Buggles
+99 LUFTBALLONS|Nena
+KIDS IN AMERICA|Kim Wilde
+LETS DANCE|David Bowie
+ONCE IN A LIFETIME|Talking Heads
+DONT STAND SO CLOSE TO ME|The Police
+ROXANNE|The Police
+MESSAGE IN A BOTTLE|The Police
+EVERY BREATH YOU TAKE|The Police
+WHITE WEDDING|Billy Idol
+DANCING WITH MYSELF|Billy Idol
+REBEL YELL|Billy Idol
+LOVE IS A BATTLEFIELD|Pat Benatar
+TIME AFTER TIME|Cyndi Lauper
+GIRLS JUST WANT TO HAVE FUN|Cyndi Lauper
+MONEY FOR NOTHING|Dire Straits
+WALK LIKE AN EGYPTIAN|The Bangles
+WITH OR WITHOUT YOU|U2
+PRIDE|U2
+JUST LIKE HEAVEN|The Cure
+LOVESONG|The Cure
+HOW SOON IS NOW|The Smiths
+BLISTER IN THE SUN|Violent Femmes
+MEXICAN RADIO|Wall Of Voodoo
+ROCK THE CASBAH|The Clash
+SMELLS LIKE TEEN SPIRIT|Nirvana
+COME AS YOU ARE|Nirvana
+LITHIUM|Nirvana
+IN BLOOM|Nirvana
+EVERLONG|Foo Fighters
+LEARN TO FLY|Foo Fighters
+THE PRETENDER|Foo Fighters
+BEST OF YOU|Foo Fighters
+ALL MY LIFE|Foo Fighters
+CALIFORNICATION|Red Hot Chili Peppers
+UNDER THE BRIDGE|Red Hot Chili Peppers
+SCAR TISSUE|Red Hot Chili Peppers
+OTHERSIDE|Red Hot Chili Peppers
+CANT STOP|Red Hot Chili Peppers
+BY THE WAY|Red Hot Chili Peppers
+SOUL TO SQUEEZE|Red Hot Chili Peppers
+BLACK HOLE SUN|Soundgarden
+SPOONMAN|Soundgarden
+FELL ON BLACK DAYS|Soundgarden
+JEREMY|Pearl Jam
+ALIVE|Pearl Jam
+EVEN FLOW|Pearl Jam
+BETTER MAN|Pearl Jam
+YELLOW LEDBETTER|Pearl Jam
+CREEP|Radiohead
+KARMA POLICE|Radiohead
+HIGH AND DRY|Radiohead
+NO SURPRISES|Radiohead
+PARANOID ANDROID|Radiohead
+WONDERWALL|Oasis
+DONT LOOK BACK IN ANGER|Oasis
+CHAMPAGNE SUPERNOVA|Oasis
+LIVE FOREVER|Oasis
+IRIS|Goo Goo Dolls
+NAME|Goo Goo Dolls
+BLACK BALLOON|Goo Goo Dolls
+SLIDE|Goo Goo Dolls
+BROADWAY|Goo Goo Dolls
+HEY JEALOUSY|Gin Blossoms
+NO RAIN|Blind Melon
+SEX AND CANDY|Marcy Playground
+COUNTING BLUE CARS|Dishwalla
+SHINE|Collective Soul
+LIGHTNING CRASHES|Live
+I ALONE|Live
+MR JONES|Counting Crows
+ROUND HERE|Counting Crows
+SEMI-CHARMED LIFE|Third Eye Blind
+JUMPER|Third Eye Blind
+HOWS IT GOING TO BE|Third Eye Blind
+ALL THE SMALL THINGS|Blink-182
+WHATS MY AGE AGAIN|Blink-182
+FIRST DATE|Blink-182
+ADAMS SONG|Blink-182
+IN THE END|Linkin Park
+NUMB|Linkin Park
+CRAWLING|Linkin Park
+ONE STEP CLOSER|Linkin Park
+SOMEWHERE I BELONG|Linkin Park
+BREAKING THE HABIT|Linkin Park
+WHAT IVE DONE|Linkin Park
+BOULEVARD OF BROKEN DREAMS|Green Day
+AMERICAN IDIOT|Green Day
+WAKE ME UP WHEN SEPTEMBER ENDS|Green Day
+GOOD RIDDANCE|Green Day
+HOLIDAY|Green Day
+21 GUNS|Green Day
+HOW YOU REMIND ME|Nickelback
+PHOTOGRAPH|Nickelback
+FAR AWAY|Nickelback
+ROCKSTAR|Nickelback
+SOMEDAY|Nickelback
+ITS NOT OVER|Daughtry
+HOME|Daughtry
+HIGHER|Creed
+MY SACRIFICE|Creed
+WITH ARMS WIDE OPEN|Creed
+ONE LAST BREATH|Creed
+THE REASON|Hoobastank
+WHEREVER YOU WILL GO|The Calling
+COLLIDE|Howie Day
+WELCOME TO MY LIFE|Simple Plan
+IM JUST A KID|Simple Plan
+HANGING BY A MOMENT|Lifehouse
+KRYPTONITE|3 Doors Down
+HERE WITHOUT YOU|3 Doors Down
+WHEN IM GONE|3 Doors Down
+DROPS OF JUPITER|Train
+MEET VIRGINIA|Train
+MR BRIGHTSIDE|The Killers
+SOMEBODY TOLD ME|The Killers
+WHEN YOU WERE YOUNG|The Killers
+THE KILL|30 Seconds To Mars
+THIS IS WAR|30 Seconds To Mars
+SUGAR WERE GOIN DOWN|Fall Out Boy
+DANCE DANCE|Fall Out Boy
+I WRITE SINS NOT TRAGEDIES|Panic! At The Disco
+MISERY BUSINESS|Paramore
+CRUSHCRUSHCRUSH|Paramore
+GOING UNDER|Evanescence
+SEVEN NATION ARMY|The White Stripes
+FELL IN LOVE WITH A GIRL|The White Stripes
+USE SOMEBODY|Kings Of Leon
+SEX ON FIRE|Kings Of Leon
+CLOCKS|Coldplay
+THE SCIENTIST|Coldplay
+YELLOW|Coldplay
+VIVA LA VIDA|Coldplay
+FIX YOU|Coldplay
+PARADISE|Coldplay
+CHOP SUEY|System Of A Down
+TOXICITY|System Of A Down
+BYOB|System Of A Down
+KILLING IN THE NAME|Rage Against The Machine
+BULLS ON PARADE|Rage Against The Machine
+LAST RESORT|Papa Roach
+FREAK ON A LEASH|Korn
+BLIND|Korn
+DOWN WITH THE SICKNESS|Disturbed
+BODIES|Drowning Pool
+DUALITY|Slipknot
+PSYCHOSOCIAL|Slipknot
+ONE LOVE|Bob Marley
+NO WOMAN NO CRY|Bob Marley
+THREE LITTLE BIRDS|Bob Marley
+REDEMPTION SONG|Bob Marley
+COULD YOU BE LOVED|Bob Marley
+IS THIS LOVE|Bob Marley
+JAMMING|Bob Marley
+BUFFALO SOLDIER|Bob Marley
+I SHOT THE SHERIFF|Bob Marley
+GET UP STAND UP|Bob Marley
+WAITING IN VAIN|Bob Marley
+STIR IT UP|Bob Marley
+EXODUS|Bob Marley
+SATISFY MY SOUL|Bob Marley
+LIVELY UP YOURSELF|Bob Marley
+NATURAL MYSTIC|Bob Marley
+IRON LION ZION|Bob Marley
+ONE DROP|Bob Marley
+CONCRETE JUNGLE|Bob Marley
+RED RED WINE|UB40
+KINGSTON TOWN|UB40
+I CANT HELP FALLING IN LOVE WITH YOU|UB40
+ONE IN TEN|UB40
+BAD BOYS|Inner Circle
+PASS THE DUTCHIE|Musical Youth
+THE HARDER THEY COME|Jimmy Cliff
+MANY RIVERS TO CROSS|Jimmy Cliff
+YOU CAN GET IT IF YOU REALLY WANT|Jimmy Cliff
+PRESSURE DROP|Toots & The Maytals
+ISRAELITES|Desmond Dekker
+LEGALIZE IT|Peter Tosh
+EQUAL RIGHTS|Peter Tosh
+I CAN SEE CLEARLY NOW|Jimmy Cliff
+OH CAROLINA|Shaggy
+BOOMBASTIC|Shaggy
+IT WASNT ME|Shaggy
+ANGEL|Shaggy
+TEMPERATURE|Sean Paul
+RUDE|Magic!
+WELCOME TO JAMROCK|Damian Marley
+TOMORROW PEOPLE|Ziggy Marley
+HEY YA|Outkast
+SINCE U BEEN GONE|Kelly Clarkson
+TOXIC|Britney Spears
+CRAZY IN LOVE|Beyonce
+YEAH|Usher
+HOLLABACK GIRL|Gwen Stefani
+COMPLICATED|Avril Lavigne
+SK8ER BOI|Avril Lavigne
+A THOUSAND MILES|Vanessa Carlton
+IM YOURS|Jason Mraz
+HEY THERE DELILAH|Plain White Ts
+VALERIE|Amy Winehouse
+BLEEDING LOVE|Leona Lewis
+SINGLE LADIES|Beyonce
+HALO|Beyonce
+CHASING CARS|Snow Patrol
+SEXYBACK|Justin Timberlake
+BLINDING LIGHTS|The Weeknd
+SHAPE OF YOU|Ed Sheeran
+THINKING OUT LOUD|Ed Sheeran
+CALL ME MAYBE|Carly Rae Jepsen
+SOMEBODY THAT I USED TO KNOW|Gotye
+WE ARE YOUNG|Fun
+COUNTING STARS|OneRepublic
+HAPPY|Pharrell Williams
+ALL ABOUT THAT BASS|Meghan Trainor
+SEE YOU AGAIN|Wiz Khalifa
+SOMEONE YOU LOVED|Lewis Capaldi
+BAD GUY|Billie Eilish
+BIRDS OF A FEATHER|Billie Eilish
+ESPRESSO|Sabrina Carpenter
+LOSE CONTROL|Teddy Swims
+MULTO|Cup Of Joe
+TINGIN|Cup Of Joe
+DILAW|Maki
+PASILYO|Sunkissed Lola
+UHAW|Dilaw
+ERE|Juan Karlos
+BINIBINI|Zack Tabudlo
+PAGSAMO|Arthur Nery
+PALAGI|TJ Monterde
+TIBOK|Earl Agustin
+SINING|Dionela
+KATHANG ISIP|Ben&Ben
+MAYBE THE NIGHT|Ben&Ben
+LEAVES|Ben&Ben
+NARDA|Kamikazee
+JOPAY|Mayonnaise
+MIGRAINE|Moonstar88
+MAGBALIK|Callalily
+JEEPNEY|Sponge Cola
+GEMINI|Sponge Cola
+214|Rivermaya
+ELESI|Rivermaya
+UMAARAW UMUULAN|Rivermaya
+THE DAY YOU SAID GOODNIGHT|Hale
+KUNG WALA KA|Hale
+BLUE SKY|Hale
+TORETE|Moonstar88
+SUGOD|Sandwich
+BETAMAX|Sandwich
+HARANA|Parokya Ni Edgar
+PICHA PIE|Parokya Ni Edgar
+YOUR UNIVERSE|Rico Blanco
+MARILAG|Dionela
+OKA LANG|Dionela
+MUSIKA|Dionela
+KUNG WALA NA|Dionela
+BAGANI|Dionela
+TIBOK NG PUSO|Dionela
+ANGELS|Robbie Williams
+FEEL|Robbie Williams
+ROCK DJ|Robbie Williams
+CANDY|Robbie Williams
+MILLENNIUM|Robbie Williams
+SHES THE ONE|Robbie Williams
+LET ME ENTERTAIN YOU|Robbie Williams
+NO REGRETS|Robbie Williams
+BETTER MAN|Robbie Williams
+COME UNDONE|Robbie Williams
+SOMETHING BEAUTIFUL|Robbie Williams
+SUPREME|Robbie Williams
+KIDS|Robbie Williams
+AMAZED|Lonestar
+IM ALREADY THERE|Lonestar
+WHAT ABOUT NOW|Lonestar
+NO NEWS|Lonestar
+TELL HER|Lonestar
+RUNNIN AWAY WITH MY HEART|Lonestar
+WALKING IN MEMPHIS|Lonestar
+WITH ME|Lonestar
+YOURE THE REASON WHY|Lonestar
+EVERY LITTLE THING SHE DOES|Lonestar
+I AM A MAN|Lonestar
+EVERYTHINGS CHANGED|Lonestar
+POUR SOME SUGAR ON ME|Def Leppard
+LOVE BITES|Def Leppard
+PHOTOGRAPH|Def Leppard
+ROCK OF AGES|Def Leppard
+ANIMAL|Def Leppard
+HYSTERIA|Def Leppard
+FOOLIN|Def Leppard
+BRINGIN ON THE HEARTBREAK|Def Leppard
+TWO STEPS BEHIND|Def Leppard
+WHEN LOVE AND HATE COLLIDE|Def Leppard
+HAVE YOU EVER NEEDED SOMEONE SO BAD|Def Leppard
+STAND UP|Def Leppard
+MAKE LOVE LIKE A MAN|Def Leppard
+LETS GET ROCKED|Def Leppard
+MISS YOU IN A HEARTBEAT|Def Leppard
+ACTION NOT WORDS|Def Leppard
+ROCKET|Def Leppard
+ARMS LIKE A GIRL|Def Leppard
+BLANK SPACE|Taylor Swift
+ANTI-HERO|Taylor Swift
+CRUEL SUMMER|Taylor Swift
+BAD BLOOD|Taylor Swift
+WILDEST DREAMS|Taylor Swift
+STYLE|Taylor Swift
+DELICATE|Taylor Swift
+LOVER|Taylor Swift
+YOU BELONG WITH ME|Taylor Swift
+I KNEW YOU WERE TROUBLE|Taylor Swift
+ALL TOO WELL|Taylor Swift
+ENCHANTED|Taylor Swift
+OUR SONG|Taylor Swift
+TEARDROPS ON MY GUITAR|Taylor Swift
+FEARLESS|Taylor Swift
+FORTNIGHT|Taylor Swift
+BEJEWELED|Taylor Swift
+MIDNIGHT RAIN|Taylor Swift
+AUGUST|Taylor Swift
+CARDIGAN|Taylor Swift
+WILLOW|Taylor Swift
+CHAMPAGNE PROBLEMS|Taylor Swift
+THE 1|Taylor Swift
+EXILE|Taylor Swift
+BETTY|Taylor Swift
+MARJORIE|Taylor Swift
+GIRLFRIEND|Avril Lavigne
+MY HAPPY ENDING|Avril Lavigne
+NOBODYS HOME|Avril Lavigne
+DONT TELL ME|Avril Lavigne
+WHAT THE HELL|Avril Lavigne
+SMILE|Avril Lavigne
+I CAN DO BETTER|Avril Lavigne
+KEEP HOLDING ON|Avril Lavigne
+INNOCENCE|Avril Lavigne
+I ALWAYS GET WHAT I WANT|Avril Lavigne
+I MISS YOU|Avril Lavigne
+FLY AWAY|Avril Lavigne
+LOSING MY RELIGION|R.E.M.
+EVERYBODY HURTS|R.E.M.
+MAN ON THE MOON|R.E.M.
+THE ONE I LOVE|R.E.M.
+SHINY HAPPY PEOPLE|R.E.M.
+ITS THE END OF THE WORLD|R.E.M.
+NIGHTSWIMMING|R.E.M.
+DRIVE|R.E.M.
+LEAVE|R.E.M.
+IMITATION OF LIFE|R.E.M.
+BAD DAY|R.E.M.
+LEAVING NEW YORK|R.E.M.
+SUPERNATURAL SUPERSERIOUS|R.E.M.
+STAND|R.E.M.
+FALL ON ME|R.E.M.
+SOUTH CENTRAL RAIN|R.E.M.
+END OF THE WORLD|R.E.M.
+PLUSH|Stone Temple Pilots
+INTERSTATE LOVE SONG|Stone Temple Pilots
+VASOLINE|Stone Temple Pilots
+CREEP|Stone Temple Pilots
+BIG EMPTY|Stone Temple Pilots
+SOUR GIRL|Stone Temple Pilots
+WICKED GARDEN|Stone Temple Pilots
+DEAD AND BLOATED|Stone Temple Pilots
+SEX TYPE THING|Stone Temple Pilots
+BIG BANG BABY|Stone Temple Pilots
+TRIPPIN ON A HOLE|Stone Temple Pilots
+LADY PICTURE SHOW|Stone Temple Pilots
+UNGLUED|Stone Temple Pilots
+CINNAMON|Stone Temple Pilots
+FLY|Sugar Ray
+EVERY MORNING|Sugar Ray
+SOMEDAY|Sugar Ray
+WHEN ITS OVER|Sugar Ray
+FALLEN|Sugar Ray
+UNDER THE SUN|Sugar Ray
+ANSWER THE PHONE|Sugar Ray
+INTO YESTERDAY|Sugar Ray
+MR BARTENDER|Sugar Ray
+RPM|Sugar Ray
+AGENT ORANGE|Slapshock
+NUMB|Slapshock
+QUEEN PARANOIA|Slapshock
+CANNOT MOVE ON|Slapshock
+MISTERIO|Slapshock
+ATTAKE|Slapshock
+ANINO|Slapshock
+LIWANAG|Slapshock
+CARINO BRUTAL|Slapshock
+LUHA|Slapshock
+SINTA|Aegis
+ULAN|Aegis
+HIMALA|Aegis
+MAHAL NA MAHAL KITA|Aegis
+DUYAN|Aegis
+BULONG|Aegis
+OTSO OTSO|Bong Navarro
+PAMELA|Bong Navarro
+KATAWAN|Bong Navarro
+BONGGAHAN|Bong Navarro
+SAYAW|Bong Navarro
+DRIVERS LICENSE|Olivia Rodrigo
+GOOD 4 U|Olivia Rodrigo
+TRAITOR|Olivia Rodrigo
+VAMPIRE|Olivia Rodrigo
+BAD IDEA RIGHT|Olivia Rodrigo
+AS IT WAS|Harry Styles
+WATERMELON SUGAR|Harry Styles
+ADORE YOU|Harry Styles
+GOLDEN|Harry Styles
+LATE NIGHT TALKING|Harry Styles
+STAY|The Kid LAROI & Justin Bieber
+PEACHES|Justin Bieber
+GHOST|Justin Bieber
+SAVE YOUR TEARS|The Weeknd
+DIE FOR YOU|The Weeknd
+AFTER HOURS|The Weeknd
+STARBOY|The Weeknd
+I FEEL IT COMING|The Weeknd
+LEVITATING|Dua Lipa
+DONT START NOW|Dua Lipa
+COLD HEART|Elton John & Dua Lipa
+ONE KISS|Calvin Harris & Dua Lipa
+SORRY|Justin Bieber
+LOVE YOURSELF|Justin Bieber
+WHAT DO YOU MEAN|Justin Bieber
+PEACHES|Justin Bieber
+MONTERO| Lil Nas X
+INDUSTRY BABY| Lil Nas X
+OLD TOWN ROAD| Lil Nas X
+SUNROOF|Nicky Youre
+HEAT WAVES|Glass Animals
+ABCDEFU|GAYLE
+EASY ON ME|Adele
+OH MY GOD|Adele
+I DRINK WINE|Adele
+UNHOLY|Sam Smith
+STAY WITH ME|Sam Smith
+TOO GOOD AT GOODBYES|Sam Smith
+FLOWERS|Miley Cyrus
+WRECKING BALL|Miley Cyrus
+USED TO BE YOUNG|Miley Cyrus
+JINGLE BELL ROCK|Bobby Helms
+SHAKE IT OFF|Taylor Swift
+ANTI-HERO|Taylor Swift
+CRUEL SUMMER|Taylor Swift
+LAVENDER HAZE|Taylor Swift
+KARMA|Taylor Swift
+SNAP|Rosa Linn
+MADE YOU LOOK|Meghan Trainor
+ALL ABOUT THAT BASS|Meghan Trainor
+CUFF IT|Beyonce
+TEXAS HOLD EM|Beyonce
+BREAK MY SOUL|Beyonce
+PAINT THE TOWN RED|Doja Cat
+SAY SO|Doja Cat
+KISS ME MORE|Doja Cat
+WOMAN|Doja Cat
+VAMPIRE|Olivia Rodrigo
+GET HIM BACK|Olivia Rodrigo
+DEJA VU|Olivia Rodrigo
+HAPPIER THAN EVER|Billie Eilish
+BAD GUY|Billie Eilish
+BIRDS OF A FEATHER|Billie Eilish
+WILDFLOWER|Billie Eilish
+LUNCH|Billie Eilish
+CHIHIRO|Billie Eilish
+ESPRRESSO|Sabrina Carpenter
+PLEASE PLEASE PLEASE|Sabrina Carpenter
+FEATHER|Sabrina Carpenter
+NONSENSE|Sabrina Carpenter
+TASTE|Sabrina Carpenter
+BED CHEM|Sabrina Carpenter
+A BAR SONG|Shaboozey
+I HAD SOME HELP|Post Malone
+BEAUTIFUL THINGS|Benson Boone
+LOSE CONTROL|Teddy Swims
+STICK SEASON|Noah Kahan
+SNOOZE|SZA
+KILL BILL|SZA
+GOOD DAYS|SZA
+BLINDING LIGHTS|The Weeknd
+CREEPIN|Metro Boomin
+SPRINTER|Central Cee & Dave
+DAYLIGHT|David Kushner
+CALM DOWN|Rema & Selena Gomez
+UNWRITTEN|Natasha Bedingfield
+APT|Rose & Bruno Mars
+DIE WITH A SMILE|Lady Gaga & Bruno Mars
+TOO SWEET|Hozier
+I REMEMBER EVERYTHING|Zach Bryan
+LAST NIGHT|Morgan Wallen
+THINKIN BOUT ME|Morgan Wallen
+FAST CAR|Tracy Chapman
+FAST CAR|Luke Combs
+AI|Lady Gaga
+ABRACADABRA|Lady Gaga
+GARDEN OF EDEN|Lady Gaga`;
+const baseList=[]; const seen=new Set();
+RAW.trim().split("\n").forEach(line=>{ const [t,a]=line.split("|"); if(!t) return; const song={title:titleCase(t.trim()), artist:(a||"").trim()}; const k=keyOf(song); if(!seen.has(k)){ seen.add(k); baseList.push(song); } });
+baseList.sort((x,y)=>x.title.localeCompare(y.title));
+let authorSongs=JSON.parse(localStorage.getItem("banda_library")||"[]");
+let tempSongs=JSON.parse(sessionStorage.getItem("banda_temp")||"[]");
+let setlist=JSON.parse(localStorage.getItem("banda_setlist")||"[]");
+let playlistName=localStorage.getItem("banda_playlist_name")||"Playlist";
+
+function allSongs(){ const all=[...baseList,...authorSongs,...tempSongs]; const m=new Map(); all.forEach(s=>{ if(!m.has(keyOf(s))) m.set(keyOf(s),s); }); return [...m.values()].sort((a,b)=>a.title.localeCompare(b.title)); }
+const isTemp=s=>tempSongs.some(x=>keyOf(x)===keyOf(s));
+const isAuthorSong=s=>authorSongs.some(x=>keyOf(x)===keyOf(s));
+const canEdit=s=>isTemp(s);
+const saveAll=()=>{ try{ localStorage.setItem("banda_setlist",JSON.stringify(setlist)); localStorage.setItem("banda_playlist_name",playlistName); localStorage.setItem("banda_library",JSON.stringify(authorSongs)); }catch(e){} };
+const saveTemp=()=>{ try{ sessionStorage.setItem("banda_temp",JSON.stringify(tempSongs)); }catch(e){} };
+let mode="main", view="main", tempSet=[], cur=[], old=null, adding=false, bulkMode=false;
+let drag={on:false,idx:-1,offY:0,el:null,ph:null,lastY:0,holdTimer:null,holding:false,startY:0,raf:0,src:null,pointerId:null,suppressClick:false};
+const listEl=$("list");
+function startDrag(idx,e,row){
+  if(!row || idx<0 || idx>=setlist.length) return;
+  const rect=row.getBoundingClientRect();
+  drag.on=true; drag.idx=idx; drag.offY=e.clientY-rect.top; drag.lastY=e.clientY;
+  drag.ph=document.createElement("div"); drag.ph.className="ph"; listEl.insertBefore(drag.ph,row);
+  row.style.display="none"; drag.src=row;
+  drag.el=document.createElement("div"); drag.el.className="floatSong";
+  drag.el.innerHTML=`<div><b>${setlist[idx].title}</b></div><div>...</div>`;
+  drag.el.style.top=rect.top+"px"; document.body.appendChild(drag.el);
+  if(navigator.vibrate) try{navigator.vibrate(20)}catch(err){}
+}
+function moveDrag(e){
+  if(drag.holding && !drag.on && Math.abs(e.clientY-drag.startY)>12){ clearTimeout(drag.holdTimer); drag.holding=false; }
+  if(!drag.on || (drag.pointerId!==null && e.pointerId!==undefined && e.pointerId!==drag.pointerId)) return;
+  e.preventDefault(); drag.lastY=e.clientY;
+  if(drag.raf) return;
+  drag.raf=requestAnimationFrame(()=>{
+    drag.raf=0; if(!drag.on || !drag.el || !drag.ph) return;
+    drag.el.style.top=(drag.lastY-drag.offY)+"px";
+    const rows=[...listEl.querySelectorAll(".song:not([style*='display: none'])")]; let placed=false;
+    for(const r of rows){ const b=r.getBoundingClientRect(); if(drag.lastY<b.top+b.height/2){ listEl.insertBefore(drag.ph,r); placed=true; break; } }
+    if(!placed) listEl.appendChild(drag.ph);
+    if(drag.lastY<90) listEl.scrollTop-=12; else if(drag.lastY>innerHeight-130) listEl.scrollTop+=12;
+  });
+}
+function endDrag(e){
+  clearTimeout(drag.holdTimer); drag.holding=false;
+  if(drag.pointerId!==null && e && e.pointerId!==undefined && e.pointerId!==drag.pointerId) return;
+  if(!drag.on){ drag.pointerId=null; return; }
+  drag.on=false; drag.suppressClick=true; setTimeout(()=>{drag.suppressClick=false;},450);
+  if(drag.raf) cancelAnimationFrame(drag.raf); drag.raf=0;
+  const newIdx=drag.ph?[...listEl.children].indexOf(drag.ph):-1;
+  drag.ph?.remove(); drag.src?.remove(); drag.el?.remove(); drag.el=null;
+  if(newIdx>=0 && newIdx!==drag.idx){ const item=setlist.splice(drag.idx,1)[0]; if(newIdx>=setlist.length) setlist.push(item); else setlist.splice(newIdx,0,item); saveAll(); }
+  drag.idx=-1; drag.ph=null; drag.src=null; drag.pointerId=null; render();
+}
+listEl.addEventListener("pointerdown",e=>{
+  const btn=e.target.closest("[data-drag]"); if(!btn||view!=="playlistPage"||e.button!==0) return;
+  drag.holding=true; drag.startY=e.clientY; drag.pointerId=e.pointerId;
+  try{btn.setPointerCapture(e.pointerId)}catch(err){}
+  const idx=parseInt(btn.dataset.drag,10), row=btn.closest(".song");
+  drag.holdTimer=setTimeout(()=>{ if(drag.holding) startDrag(idx,{clientY:drag.startY},row); },350);
+});
+listEl.addEventListener("pointermove",moveDrag,{passive:false});
+window.addEventListener("pointermove",moveDrag,{passive:false});
+window.addEventListener("pointerup",endDrag); window.addEventListener("pointercancel",endDrag);
+function setBulkMode(b){ bulkMode=b; $("segSingle").classList.toggle("active",!b); $("segBulk").classList.toggle("active",b); $("singleBox").style.display=b?"none":"block"; $("bulkBox").style.display=b?"block":"none"; }
+function openM(mode2,ot){ adding=(mode2==="add"); old=ot||null; setBulkMode(false); $("mt").textContent=adding?"+ Add Song":"Edit Song"; $("t").value=adding?"":ot.title; $("a").value=adding?"":ot.artist; $("pin").value=""; $("bulkText").value=""; $("authorBox").style.display=adding?"block":"none"; $("m").classList.add("open"); setTimeout(()=>{ $("a").focus(); },80); }
+function closeM(){ $("m").classList.remove("open"); }
+function doSave(){ setlist=tempSet.slice(); saveAll(); mode="main"; render(); }
+$("segSingle").onclick=()=>setBulkMode(false);
+$("segBulk").onclick=()=>setBulkMode(true);
+$("backBtn").onclick=()=>{ view="main"; mode="main"; render(); };
+$("tabPlaylist").onclick=()=>{ if(mode==="select"){ mode="main"; render(); return; } view="playlistPage"; render(); };
+$("tabSetlist").onclick=()=>{ if(mode==="main"){ tempSet=setlist.slice(); mode="select"; render(); } else doSave(); };
+$("search").oninput=render;
+$("clearBtn").onclick=()=>{ $("search").value=""; render(); $("search").focus(); };
+$("addAllBtn").onclick=()=>{ let added=0; cur.forEach(s=>{ if(!tempSet.some(x=>keyOf(x)===keyOf(s))){ tempSet.push(s); added++; } }); $("count").textContent="Select songs - "+tempSet.length+" selected"; $("tabSetlist").textContent="Save ("+tempSet.length+")"; $("addBtn").textContent="Save ("+tempSet.length+")"; showToast("Added "+added+" songs!"); render(); };
+$("clearAllBtn").onclick=()=>{ tempSet=[]; render(); showToast("Cleared"); };
+$("playlistMenuBtn").onclick=e=>{ e.stopPropagation(); $("topMenu").classList.toggle("open"); };
+$("renamePlaylistBtn").onclick=()=>{ $("topMenu").classList.remove("open"); $("pn").value=playlistName; $("m2").classList.add("open"); setTimeout(()=>{ const i=$("pn"); i.focus(); i.select(); },80); };
+$("cancelPlaylistBtn").onclick=()=>$("m2").classList.remove("open");
+$("savePlaylistBtn").onclick=()=>{ const v=$("pn").value.trim(); if(!v) return; playlistName=titleCase(v); saveAll(); $("m2").classList.remove("open"); render(); showToast("Renamed!"); };
+$("removePlaylistBtn").onclick=()=>{ $("topMenu").classList.remove("open"); setlist=[]; saveAll(); render(); showToast("Playlist cleared"); };
+$("shareBtn").onclick=()=>{ $("shareSub").textContent=playlistName+" • "+setlist.length+" songs"; $("shareModal").classList.add("open"); };
+$("cancelShareBtn").onclick=()=>$("shareModal").classList.remove("open");
+$("shareTextWhatsapp").onclick=()=>{ $("shareModal").classList.remove("open"); window.open("https://wa.me/?text="+encodeURIComponent(playlistText()),"_blank"); };
+$("shareTextMessenger").onclick=()=>{ $("shareModal").classList.remove("open"); copyText(playlistText(),"Copied! Paste in Messenger"); setTimeout(()=>window.open("https://www.messenger.com/","_blank"),300); };
+$("shareLinkWhatsapp").onclick=()=>{ $("shareModal").classList.remove("open"); const l=shareLink(); if(!l){ copyText(playlistText(),"No link yet - Text copied!"); return; } window.open("https://wa.me/?text="+encodeURIComponent(playlistName+" - Check setlist:\n"+l),"_blank"); };
+$("shareLinkMessenger").onclick=()=>{ $("shareModal").classList.remove("open"); const l=shareLink(); if(!l){ copyText(playlistText(),"No link yet - Text copied!"); return; } copyText(playlistName+" - Check setlist:\n"+l,"Link copied! Paste in Messenger"); setTimeout(()=>window.open("https://www.messenger.com/","_blank"),300); };
+$("list").addEventListener("click",e=>{
+  if(drag.suppressClick){ e.preventDefault(); e.stopPropagation(); drag.suppressClick=false; return; }
+  if(drag.on) return;
+  if(mode==="select" && view==="main"){ const chk=e.target.closest("input[data-chk]"); if(chk){ const s=cur[+chk.dataset.chk]; const ix=tempSet.findIndex(x=>keyOf(x)===keyOf(s)); if(chk.checked){ if(ix===-1) tempSet.push(s); } else if(ix>-1) tempSet.splice(ix,1); $("count").textContent="Select songs - "+tempSet.length+" selected"; $("tabSetlist").textContent="Save ("+tempSet.length+")"; $("addBtn").textContent="Save ("+tempSet.length+")"; return; } return; }
+  const btn=e.target.closest("button"); if(!btn) return;
+  const d=btn.dataset.dot, ed=btn.dataset.edit, de=btn.dataset.del, ds=btn.dataset.delset;
+  if(d!==undefined){ e.stopPropagation(); const m=$("menu"+d); const was=m.classList.contains("open"); document.querySelectorAll(".menu").forEach(mm=>mm.classList.remove("open")); if(!was) m.classList.add("open"); return; }
+  if(ed!==undefined){ const s=cur[+ed]; if(!canEdit(s)){ showToast("Permanent Library is locked"); return; } openM("edit",s); return; }
+  if(de!==undefined){ const s=cur[+de]; if(!canEdit(s)){ showToast("Permanent Library is locked"); return; } if(isTemp(s)) tempSongs=tempSongs.filter(x=>keyOf(x)!==keyOf(s)), saveTemp(); else if(isAuthorSong(s)) authorSongs=authorSongs.filter(x=>keyOf(x)!==keyOf(s)), saveAll(); else { showToast("Permanent Library is locked"); return; } setlist=setlist.filter(x=>keyOf(x)!==keyOf(s)); saveAll(); render(); return; }
+  if(ds!==undefined){ setlist.splice(setlist.findIndex(x=>keyOf(x)===keyOf(cur[+ds])),1); saveAll(); render(); return; }
+});
+document.addEventListener("click",e=>{ if(!e.target.closest(".menu") && !e.target.closest(".dot")) document.querySelectorAll(".menu").forEach(m=>m.classList.remove("open")); if(!e.target.closest("#topMenu") && !e.target.closest("#playlistMenuBtn")) $("topMenu").classList.remove("open"); });
+$("cancelBtn").onclick=closeM;
+$("saveBtn").onclick=()=>{
+  const pin=$("pin").value.trim();
+  const isPerm = pin && pin===AUTHOR_PIN;
+  if(bulkMode && adding){
+    const lines=$("bulkText").value.split("\n").map(x=>x.trim()).filter(Boolean);
+    if(!lines.length) return;
+    let added=0;
+    lines.forEach(line=>{
+      let title=line, artist="";
+      if(line.includes(" - ")){ const parts=line.split(" - "); artist=parts.pop().trim(); title=parts.join(" - ").trim(); }
+      else if(line.includes("|")){ const p=line.split("|"); title=p[0].trim(); artist=(p[1]||"").trim(); }
+      if(!title) return;
+      const song={title:titleCase(title), artist:artist};
+      if(isPerm){ if(!authorSongs.some(x=>keyOf(x)===keyOf(song))){ authorSongs.push(song); added++; } }
+      else { if(!tempSongs.some(x=>keyOf(x)===keyOf(song))){ tempSongs.push(song); added++; } }
+    });
+    if(isPerm) saveAll(); else saveTemp();
+    showToast("Added "+added+" songs!"+(isPerm?" - Permanent":" - Temporary"));
+    closeM(); $("search").value=""; render(); return;
+  }
+  const nt=titleCase($("t").value.trim()), na=$("a").value.trim(); if(!nt) return;
+  const song={title:nt, artist:na};
+  if(adding){
+    if(isPerm){ if(!authorSongs.some(x=>keyOf(x)===keyOf(song))) authorSongs.push(song); saveAll(); showToast("Saved - Permanent"); }
+    else { if(pin && pin!==AUTHOR_PIN) showToast("Wrong PIN - Saved as Temporary"); if(!tempSongs.some(x=>keyOf(x)===keyOf(song))) tempSongs.push(song); saveTemp(); showToast("Saved - Temporary"); }
+  } else {
+    if(!canEdit(old)){ showToast("Permanent Library is locked"); return; }
+    if(isTemp(old)){ tempSongs=tempSongs.filter(x=>keyOf(x)!==keyOf(old)); if(!tempSongs.some(x=>keyOf(x)===keyOf(song))) tempSongs.push(song); saveTemp(); }
+    else if(isAuthorSong(old)){ authorSongs=authorSongs.filter(x=>keyOf(x)!==keyOf(old)); if(!authorSongs.some(x=>keyOf(x)===keyOf(song))) authorSongs.push(song); saveAll(); }
+    else { showToast("Permanent Library is locked"); return; }
+    const si=setlist.findIndex(x=>keyOf(x)===keyOf(old)); if(si>-1) setlist[si]=song;
+  }
+  saveAll(); closeM(); $("search").value=""; render();
+};
+$("addBtn").onclick=()=>{ if(mode==="select" && view==="main") doSave(); else openM("add",null); };
+try{ if(location.hash.startsWith("#playlist=")){ const data=JSON.parse(decodeURIComponent(location.hash.replace("#playlist=",""))); if(data.songs){ setlist=data.songs; if(data.name) playlistName=data.name; saveAll(); view="playlistPage"; showToast("Playlist loaded from link!"); } } }catch(e){}
+if(window.visualViewport) window.visualViewport.addEventListener("resize",()=>{ const m=$("m"); if(m.classList.contains("open")){ m.style.height=window.visualViewport.height+"px"; m.scrollTop=0; }});
+render();
+</script>
+</body>
+</html>
