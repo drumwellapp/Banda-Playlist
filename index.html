@@ -82,11 +82,14 @@
   body.playlist-mode #underAdd{ display:none !important; }
   /* --- TABLET / iPAD FIT --- */
 /* TABLET - AUTOMATIC */
-.list {
+@media (min-width: 700px) 
+  .list {
   display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)) !important;
-  gap: 0 20px !important;
-  align-content: start !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 18px !important;
+  align-items: start !important;
+  max-width: 1200px !important;
+  width: 100% !important;
 }
 .song {
   min-width: 0 !important;
