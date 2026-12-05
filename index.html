@@ -82,8 +82,8 @@
   body.playlist-mode #underAdd{ display:none !important; }
   /* --- TABLET / iPAD FIT --- */
 /* TABLET - AUTOMATIC */
-@media (min-width: 700px) 
-  .list {
+@media (min-width: 600px) 
+  .list #list {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
   gap: 18px !important;
@@ -91,7 +91,7 @@
   max-width: 1200px !important;
   width: 100% !important;
 }
-.song {
+.song, #list > div {
   min-width: 0 !important;
 }
 header, .tabs, .search-wrap, .bulkBar, .seg {
