@@ -81,35 +81,27 @@
   .seg button.active{background:#6EE7B7;color:#000;border-color:#6EE7B7}
   body.playlist-mode #underAdd{ display:none !important; }
   /* --- TABLET / iPAD FIT --- */
-@media (min-width: 600px) {
-  body {
-    max-width: 980px !important;
-    margin: 0 auto !important; padding-left: 16px !important;
-    padding-right: 16px !important;
-  }
-  header, .tabs, .search-wrap, .bulkBar, .seg {
-    max-width: 980px !important;
-    width: 100% !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-  }
-  .list {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 0 20px !important;
-    align-content: start !important;
-  }
-  .song { min-height: 48px !important; }
+/* TABLET - AUTOMATIC */
+.list {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)) !important;
+  gap: 0 20px !important;
+  align-content: start !important;
 }
-@media (min-width: 1024px) {
-  body { max-width: 1180px !important; }
-  header, .tabs, .search-wrap, .bulkBar, .seg { max-width: 1180px !important; }
-  .list { grid-template-columns: 1fr 1fr 1fr !important; }
+.song {
+  min-width: 0 !important;
 }
-</style>
+header, .tabs, .search-wrap, .bulkBar, .seg {
+  max-width: 1200px !important;
+  width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+  }
+ </style>
 </head>
 <body>
-<header>
+<header> 
   <button class="back" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>
   <div class="musicIcon" id="musicIcon"><svg viewBox="0 0 100 100" fill="#0F172A"><ellipse cx="22" cy="78" rx="14" ry="10" transform="rotate(-20 22 78)"/><rect x="30" y="10" width="6" height="68" rx="3"/><path d="M30 10 C48 10 58 22 56 40 C55 52 48 60 40 62 C48 50 48 32 40 20 C37 16 33 12 30 10 Z"/><rect x="56" y="12" width="36" height="9" rx="4.5"/><rect x="56" y="34" width="36" height="9" rx="4.5"/><rect x="56" y="56" width="36" height="9" rx="4.5"/><rect x="56" y="78" width="36" height="9" rx="4.5"/></svg></div>
   <div style="flex:1;min-width:0"><h1 id="headTitle">Banda Playlist</h1><p id="count">Loading...</p></div>
