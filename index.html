@@ -83,23 +83,29 @@
   /* --- TABLET / iPAD FIT --- */
 /* TABLET - AUTOMATIC */
 @media (min-width: 600px) 
-  .list #list {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 18px !important;
-  align-items: start !important;
-  max-width: 1200px !important;
-  width: 100% !important;
-}
-.song, #list > div {
-  min-width: 0 !important;
-}
-header, .tabs, .search-wrap, .bulkBar, .seg {
-  max-width: 1200px !important;
-  width: 100% !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-}
+    #list {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 18px !important;
+    align-content: start !important;
+    align-items: start !important;
+    justify-content: center !important;
+    padding: 20px !important;
+    overflow-y: auto !important;
+  }
+  #list > div {
+    display: contents !important;
+  }
+  .song {
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+  header, .tabs, .search-wrap, .bulkBar, .seg {
+    max-width: 1200px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
   }
  </style>
 </head>
