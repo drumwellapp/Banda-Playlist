@@ -80,6 +80,32 @@
   .seg button{flex:1;height:38px;border-radius:999px;border:1px solid #334155;background:#0F172A;color:#fff;font-weight:700;font-size:13px}
   .seg button.active{background:#6EE7B7;color:#000;border-color:#6EE7B7}
   body.playlist-mode #underAdd{ display:none !important; }
+  /* --- TABLET / iPAD FIT --- */
+@media (min-width: 700px) {
+  body {
+    max-width: 980px !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  header, .tabs, .search-wrap, .bulkBar, .seg {
+    max-width: 980px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .list {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0 20px !important;
+    align-content: start !important;
+  }
+  .song { min-height: 48px !important; }
+}
+@media (min-width: 1024px) {
+  body { max-width: 1180px !important; }
+  header, .tabs, .search-wrap, .bulkBar, .seg { max-width: 1180px !important; }
+  .list { grid-template-columns: 1fr 1fr 1fr !important; }
+}
 </style>
 </head>
 <body>
